@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'">
+  <title>Teams Status</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-neutral-900 text-white select-none">
+  <!-- Barre de titre -->
+  <div id="titlebar" class="flex items-center justify-between px-4 py-2 bg-neutral-800" style="-webkit-app-region: drag;">
+    <span class="text-xs text-neutral-400">Teams Status</span>
+    <div class="flex gap-2" style="-webkit-app-region: no-drag;">
+      <button id="minimizeBtn" class="w-3 h-3 rounded-full bg-yellow-500 hover:bg-yellow-400 transition"></button>
+      <button id="closeBtn" class="w-3 h-3 rounded-full bg-red-500 hover:bg-red-400 transition"></button>
+    </div>
+  </div>
+
+  <!-- Warning Linux -->
+  <div id="warning" class="hidden px-3 py-2 bg-amber-900/50 text-amber-200 text-xs text-center">
+    <span id="warningText"></span>
+  </div>
+
+  <!-- Contenu -->
+  <div class="flex flex-col items-center justify-center p-8 gap-6">
+    <button id="toggleBtn" class="w-24 h-24 rounded-full bg-neutral-800 hover:bg-neutral-700 transition-all duration-300 flex items-center justify-center">
+      <div id="statusDot" class="w-12 h-12 rounded-full bg-neutral-600 transition-all duration-300"></div>
+    </button>
+
+    <span id="statusText" class="text-sm text-neutral-500">Inactif</span>
+
+    <div class="flex items-center gap-2 text-neutral-400 text-xs">
+      <input type="number" id="interval" min="10" max="300" value="30"
+        class="w-12 bg-transparent border-b border-neutral-600 text-center text-white focus:outline-none focus:border-neutral-400">
+      <span>sec</span>
+    </div>
+  </div>
+
+  <script src="./renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+src/*.js
+src/*.js.map
+.env
+.DS_Store
+.vscode/
+coverage/
+npm-debug.log*
+yarn-error.log*
+.idea/
+*.log
+*.swp
+*.swo
