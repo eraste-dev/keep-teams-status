@@ -2,6 +2,7 @@
 (async function () {
   const api = (window as any).electronAPI;
 
+  // DOM Elements
   const statusDot = document.getElementById('statusDot')!;
   const statusText = document.getElementById('statusText')!;
   const toggleBtn = document.getElementById('toggleBtn')!;
@@ -10,8 +11,24 @@
   const closeBtn = document.getElementById('closeBtn')!;
   const warning = document.getElementById('warning')!;
   const warningText = document.getElementById('warningText')!;
+  const editorContainer = document.getElementById('editorContainer')!;
+  const editor = document.getElementById('editor')!;
 
   let isActive = false;
+
+  // Textes aléatoires pour simuler de la frappe
+  const randomTexts = [
+    'Reviewing the latest project updates...',
+    'Checking email notifications...',
+    'Preparing meeting notes...',
+    'Analyzing data reports...',
+    'Working on documentation...',
+    'Testing new features...',
+    'Code review in progress...',
+    'Updating task status...',
+    'Reading team messages...',
+    'Planning next sprint...',
+  ];
 
   function updateUI(active: boolean): void {
     isActive = active;
@@ -35,10 +52,35 @@
     warning.classList.remove('hidden');
   }
 
+  function showEditor(): void {
+    editorContainer.classList.remove('hidden');
+    editor.textContent = '';
+  }
+
+  function hideEditor(): void {
+    editorContainer.classList.add('hidden');
+    editor.textContent = '';
+  }
+
+  async function typeText(): Promise<void> {
+    const text = randomTexts[Math.floor(Math.random() * randomTexts.length)];
+
+    // Effacer le texte précédent avec animation
+    editor.textContent = '';
+
+    // Taper lettre par lettre
+    for (let i = 0; i < text.length; i++) {
+      if (!isActive) break;
+      editor.textContent += text[i];
+      await new Promise((resolve) => setTimeout(resolve, 50 + Math.random() * 50));
+    }
+  }
+
   async function toggle(): Promise<void> {
     if (isActive) {
       await api.stopKeepAlive();
       updateUI(false);
+      hideEditor();
     } else {
       const interval = parseInt(intervalInput.value, 10);
       if (interval >= 10 && interval <= 300) {
@@ -46,6 +88,8 @@
       }
       await api.startKeepAlive();
       updateUI(true);
+      showEditor();
+      typeText();
     }
   }
 
@@ -63,16 +107,38 @@
   const interval = await api.getInterval();
   intervalInput.value = interval.toString();
   updateUI(status);
+  if (status) {
+    showEditor();
+  }
 
+  // Events from main process
   api.onStatusChanged((status: boolean) => {
     updateUI(status);
+    if (status) {
+      showEditor();
+    } else {
+      hideEditor();
+    }
   });
 
   api.onShowWarning((message: string) => {
     showWarning(message);
   });
 
-  // Events
+  api.onKeepAliveStarted(() => {
+    showEditor();
+    typeText();
+  });
+
+  api.onKeepAliveStopped(() => {
+    hideEditor();
+  });
+
+  api.onTypeText(() => {
+    typeText();
+  });
+
+  // UI Events
   toggleBtn.addEventListener('click', toggle);
 
   intervalInput.addEventListener('change', async () => {
